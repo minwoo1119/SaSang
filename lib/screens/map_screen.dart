@@ -165,18 +165,20 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Future<bool> _confirmNorthKoreaVisit(MapMode mode, String regionCode) async {
-    if (!_northKoreaVisitGate.requiresConfirmation(mode, regionCode)) {
-      return true;
+    while (_northKoreaVisitGate.requiresConfirmation(mode, regionCode)) {
+      if (!mounted) return false;
+      final attempt = _northKoreaVisitGate.confirmedCount + 1;
+      final approved = await showSasangCenterConfirmDialog(
+        context,
+        title: northKoreaConfirmationTitle(attempt),
+        message: northKoreaConfirmationMessage(attempt),
+        action: northKoreaConfirmationAction(attempt),
+        graphic: SasangModalGraphicKind.warning,
+      );
+      if (!approved) return false;
+      if (_northKoreaVisitGate.registerDecision(true)) return true;
     }
-    final attempt = _northKoreaVisitGate.confirmedCount + 1;
-    final approved = await showSasangCenterConfirmDialog(
-      context,
-      title: tr('북한 방문 확인 · $attempt/3'),
-      message: northKoreaConfirmationMessage(attempt),
-      action: tr('확인'),
-      graphic: SasangModalGraphicKind.warning,
-    );
-    return _northKoreaVisitGate.registerDecision(approved);
+    return true;
   }
 
   Future<void> _openRegionAlbum(MapRegion region, MapMode mode) =>

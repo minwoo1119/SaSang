@@ -23,8 +23,20 @@ class NorthKoreaVisitGate {
   }
 }
 
+String northKoreaConfirmationTitle(int attempt) => switch (attempt) {
+  1 => tr('잠깐만요, 북한이요?'),
+  2 => tr('아니, 진짜로요?'),
+  _ => tr('거짓말 아니시죠?'),
+};
+
 String northKoreaConfirmationMessage(int attempt) => switch (attempt) {
-  1 => tr('진짜 방문하셨나요?'),
-  2 => tr('정말 북한에 다녀오셨나요?'),
-  _ => tr('마지막 확인이에요. 진짜 방문하신 게 맞나요?'),
+  1 => tr('진짜로 북한에 다녀오신 건가요?'),
+  2 => tr('혹시 지도에서 잘못 누르신 건 아니죠?'),
+  _ => tr('알겠습니다… 믿어드릴게요. 사진 골라주세요!'),
+};
+
+String northKoreaConfirmationAction(int attempt) => switch (attempt) {
+  1 => tr('네, 다녀왔어요'),
+  2 => tr('진짜 다녀왔어요'),
+  _ => tr('사진 고르기'),
 };

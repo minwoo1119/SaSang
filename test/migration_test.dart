@@ -231,7 +231,10 @@ void main() {
     expect(gate.requiresConfirmation(MapMode.korea, 'KP'), isFalse);
     expect(gate.requiresConfirmation(MapMode.world, 'KR'), isFalse);
     expect(gate.requiresConfirmation(MapMode.world, 'KP'), isTrue);
-    expect(northKoreaConfirmationMessage(1), '진짜 방문하셨나요?');
+    expect(northKoreaConfirmationTitle(1), '잠깐만요, 북한이요?');
+    expect(northKoreaConfirmationTitle(1), isNot(contains('1/3')));
+    expect(northKoreaConfirmationMessage(1), '진짜로 북한에 다녀오신 건가요?');
+    expect(northKoreaConfirmationAction(1), '네, 다녀왔어요');
 
     expect(gate.registerDecision(false), isFalse);
     expect(gate.confirmedCount, 0);
@@ -1520,9 +1523,10 @@ void main() {
             onPressed: () async {
               result = await showSasangCenterConfirmDialog(
                 context,
-                title: '북한 방문 확인 · 1/3',
+                title: northKoreaConfirmationTitle(1),
                 message: northKoreaConfirmationMessage(1),
-                action: '확인',
+                action: northKoreaConfirmationAction(1),
+                graphic: SasangModalGraphicKind.warning,
               );
             },
             child: const Text('열기'),
@@ -1535,7 +1539,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sasang-center-confirm-card')), findsOneWidget);
     expect(find.byType(CupertinoAlertDialog), findsNothing);
-    expect(find.text('진짜 방문하셨나요?'), findsOneWidget);
+    expect(find.text('잠깐만요, 북한이요?'), findsOneWidget);
+    expect(find.textContaining('1/3'), findsNothing);
+    expect(find.text('진짜로 북한에 다녀오신 건가요?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('sasang-center-confirm-action')));
     await tester.pumpAndSettle();
     expect(result, isTrue);

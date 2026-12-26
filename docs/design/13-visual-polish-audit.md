@@ -54,8 +54,8 @@
   2. 확인 모달이 떠 있는 동안 뒤쪽 앨범의 `사진 추가` 버튼이 로딩 스피너(`CupertinoActivityIndicator`) 상태로 굳어 있어 불필요한 진행감을 줌.
 - **유지할 요소**: 3단계 확인 게이트(`NorthKoreaVisitGate.requiredConfirmations = 3`)와 중앙 확인 모달(`showSasangCenterConfirmDialog`) 구조.
 - **구체적 수정**:
-  - `northKoreaConfirmationMessage`의 과도한 `?????`를 차분하면서도 위트 있는 문장으로 정리(4개 언어 번역 동시 갱신).
-  - 모달 카드 자체의 반경·그림자·타이포를 영역 3의 `SasangCenterModal` 토큰 개선과 함께 통일.
+  - `1/3` 진행 숫자를 숨겨 이스터에그의 반전을 유지하고, 3단계 코믹 확인 문구(`잠깐만요, 북한이요?` → `아니, 진짜로요?` → `거짓말 아니시죠?`, 4개 언어 번역)와 연속 확인 흐름으로 개선.
+  - 모달 카드 자체의 반경·그림자·타이포·경고 삼각형 일러스트를 영역 3의 `SasangCenterModal`과 통일.
 - **공통 토큰/컴포넌트**: `showSasangCenterConfirmDialog`, `SasangCenterModal`.
 - **회귀 위험**: `northKoreaConfirmationMessage` 문자열 단언 테스트(`migration_test.dart`)와 다국어 번역 키 동기화 필요.
 - **검증**: `test/migration_test.dart`, `test/visual_review_test.dart`, iOS 시뮬레이터 `23` 비교.

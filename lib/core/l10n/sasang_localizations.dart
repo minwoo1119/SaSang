@@ -525,17 +525,39 @@ const Map<String, (String, String, String)> _translations = {
     '「その他」の「アカウントとデータ」から、端末内の旅行記録とプロフィール情報を削除できます。',
     '可在“更多”的“账户与数据”中删除设备上的旅行记录和个人资料。',
   ),
-  '진짜 방문하셨나요?': ('You really visited there?', '本当に訪れたのですか？', '你真的去过那里吗？'),
-  '정말 북한에 다녀오셨나요?': (
-    'You really traveled to North Korea?',
+  '잠깐만요, 북한이요?': (
+    'Wait, North Korea?',
+    'ちょっと待って、北朝鮮ですか？',
+    '等等，朝鲜吗？',
+  ),
+  '아니, 진짜로요?': (
+    'Wait, for real?',
+    'えっ、本気ですか？',
+    '不是吧，认真的？',
+  ),
+  '거짓말 아니시죠?': (
+    'You\'re not bluffing, right?',
+    '嘘じゃないですよね？',
+    '没在开玩笑吧？',
+  ),
+  '진짜로 북한에 다녀오신 건가요?': (
+    'Did you actually visit North Korea?',
     '本当に北朝鮮へ行ったのですか？',
     '你真的去过朝鲜吗？',
   ),
-  '마지막 확인이에요. 진짜 방문하신 게 맞나요?': (
-    'One last check. Did you really visit?',
-    '最後の確認です。本当に訪れましたか？',
-    '最后确认一次，你真的去过吗？',
+  '혹시 지도에서 잘못 누르신 건 아니죠?': (
+    'Sure you didn\'t just tap the wrong spot on the map?',
+    '地図をうっかり押し間違えていませんか？',
+    '你确定不是在地图上点错了吗？',
   ),
+  '알겠습니다… 믿어드릴게요. 사진 골라주세요!': (
+    'Okay, we believe you... go ahead and pick your photo!',
+    'わかりました…信じます。写真を選んでください！',
+    '好吧……相信你了，去选照片吧！',
+  ),
+  '네, 다녀왔어요': ('Yes, I did', 'はい、行きました', '是的，我去过'),
+  '진짜 다녀왔어요': ('For real', '本当です', '真的去过'),
+  '사진 고르기': ('Pick photo', '写真を選ぶ', '选择照片'),
   '사용자는 본인이 권리를 가진 사진을 등록해야 합니다.': (
     'You may only add photos you have the right to use.',
     'ご自身が権利を持つ写真のみ登録してください。',
