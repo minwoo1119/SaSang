@@ -2,10 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/sasang_localizations.dart';
-
 import '../core/theme/sasang_theme.dart';
-import '../features/map/map_repository.dart';
 import '../features/map/map_preview.dart';
+import '../features/map/map_repository.dart';
 import '../models/map_models.dart';
 import '../widgets/sasang_ui.dart';
 
@@ -83,29 +82,32 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: SasangColors.pageBackground,
+    backgroundColor: SasangSemanticColors.canvasSubtle,
     appBar: CupertinoNavigationBar(
       automaticallyImplyLeading: false,
       leading: Navigator.of(context).canPop()
           ? CupertinoNavigationBarBackButton(
-              color: SasangColors.ink,
+              color: SasangSemanticColors.textPrimary,
               onPressed: () => Navigator.maybePop(context),
             )
           : null,
-      backgroundColor: SasangColors.pageBackground.withValues(alpha: .96),
+      backgroundColor: SasangSemanticColors.canvasSubtle.withValues(alpha: .96),
       border: const Border(
-        bottom: BorderSide(color: SasangColors.border, width: .5),
+        bottom: BorderSide(
+          color: SasangSemanticColors.borderSubtle,
+          width: SasangBorders.hairlineWidth,
+        ),
       ),
       middle: Text(
         tr('지도 상점'),
-        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        style: SasangSemanticTypography.navigationTitle,
       ),
     ),
     body: FutureBuilder<RegionMapAsset>(
       future: _mapAsset,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return Center(child: CupertinoActivityIndicator());
+          return const Center(child: CupertinoActivityIndicator());
         }
         final products = mapStoreProducts(snapshot.data!);
         final filteredProducts = filterMapStoreProducts(products, _query);
@@ -114,76 +116,60 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  SasangSemanticSpacing.pageInset,
+                  SasangSemanticSpacing.large,
+                  SasangSemanticSpacing.pageInset,
+                  SasangSemanticSpacing.medium,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       tr('여행을 더 자세하게 기록하세요'),
-                      style: TextStyle(
-                        color: SasangColors.ink,
-                        fontSize: 24,
+                      style: SasangSemanticTypography.sheetTitle.copyWith(
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -.5,
                       ),
                     ),
-                    SizedBox(height: 7),
-                    SizedBox(
-                      width: 330,
-                      child: Text(
-                        tr('국가 지도를 열면 도시와 지역 단위로 사진을 남길 수 있어요.'),
-                        style: TextStyle(
-                          color: SasangColors.secondary,
-                          fontSize: 14,
-                          height: 1.42,
-                        ),
-                      ),
+                    const SizedBox(height: SasangSemanticSpacing.close),
+                    Text(
+                      tr('국가 지도를 열면 도시와 지역 단위로 사진을 남길 수 있어요.'),
+                      style: SasangSemanticTypography.supporting,
                     ),
-                    SizedBox(height: 28),
+                    const SizedBox(height: SasangSemanticSpacing.large),
+                    // sasang-design-exception: Matches standard 46dp search control height across the app.
                     SizedBox(
-                      height: 48,
+                      height: 46,
                       child: CupertinoSearchTextField(
                         key: const ValueKey('map-store-search-field'),
                         placeholder: tr('국가 지도 검색'),
-                        placeholderStyle: const TextStyle(
-                          color: SasangColors.secondary,
-                          fontSize: 15,
-                        ),
-                        style: const TextStyle(
-                          color: SasangColors.ink,
-                          fontSize: 15,
-                        ),
-                        itemColor: SasangColors.secondary,
+                        placeholderStyle: SasangSemanticTypography.body
+                            .copyWith(
+                              color:
+                                  SasangSemanticColors.tertiaryTextAccessible,
+                            ),
+                        style: SasangSemanticTypography.body,
+                        itemColor: SasangSemanticColors.tertiaryTextAccessible,
                         decoration: BoxDecoration(
-                          color: SasangColors.card,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: SasangColors.border,
-                            width: .8,
-                          ),
+                          color: SasangSemanticColors.surface,
+                          borderRadius: SasangSemanticRadii.control,
+                          border: Border.fromBorderSide(SasangBorders.subtle),
                         ),
                         onChanged: (value) => setState(() => _query = value),
                       ),
                     ),
-                    SizedBox(height: 32),
+                    const SizedBox(height: SasangSemanticSpacing.large),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           tr('국가별 지도'),
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: SasangSemanticTypography.sectionTitle,
                         ),
                         Text(
                           tr('${filteredProducts.length}개'),
                           key: const ValueKey('map-store-result-count'),
-                          style: const TextStyle(
-                            color: SasangColors.secondary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: SasangSemanticTypography.caption,
                         ),
                       ],
                     ),
@@ -195,31 +181,24 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
-                    24,
-                    52,
-                    24,
-                    MediaQuery.paddingOf(context).bottom + 48,
+                    SasangSemanticSpacing.pageInset,
+                    SasangSemanticSpacing.xxxLarge,
+                    SasangSemanticSpacing.pageInset,
+                    MediaQuery.paddingOf(context).bottom +
+                        SasangSemanticSpacing.xxxLarge,
                   ),
                   child: Column(
                     children: [
                       Text(
                         tr('검색 결과가 없어요'),
-                        key: ValueKey('map-store-empty-search'),
-                        style: TextStyle(
-                          color: SasangColors.ink,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        key: const ValueKey('map-store-empty-search'),
+                        style: SasangSemanticTypography.optionTitle,
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: SasangSemanticSpacing.small),
                       Text(
                         tr('다른 국가명이나 국가 코드를 입력해 보세요.'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: SasangColors.secondary,
-                          fontSize: 14,
-                          height: 1.45,
-                        ),
+                        style: SasangSemanticTypography.supporting,
                       ),
                     ],
                   ),
@@ -227,11 +206,12 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
               )
             else
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  0,
-                  24,
-                  MediaQuery.paddingOf(context).bottom + 48,
+                padding: EdgeInsets.only(
+                  left: SasangSemanticSpacing.pageInset,
+                  right: SasangSemanticSpacing.pageInset,
+                  bottom:
+                      MediaQuery.paddingOf(context).bottom +
+                      SasangSemanticSpacing.xxxLarge,
                 ),
                 sliver: SliverGrid(
                   delegate: SliverChildBuilderDelegate((context, index) {
@@ -243,15 +223,15 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
                   }, childCount: filteredProducts.length),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
+                    crossAxisSpacing: SasangSemanticSpacing.medium,
+                    mainAxisSpacing: SasangSemanticSpacing.medium,
                     mainAxisExtent:
-                        244 +
+                        236 +
                         ((MediaQuery.textScalerOf(context).scale(1) - 1).clamp(
                               0,
                               2,
                             ) *
-                            120),
+                            132),
                   ),
                 ),
               ),
@@ -266,90 +246,77 @@ class _MapStoreScreenState extends State<MapStoreScreen> {
     MapStoreProduct product,
   ) => showSasangSheet<void>(
     context,
-    Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(key: Key('map-store-modal-top-space'), height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('국가별 상세 지도'),
-                    style: TextStyle(
-                      color: SasangColors.accent,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    product.name,
-                    style: const TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(36, 36),
-              borderRadius: BorderRadius.circular(8),
-              color: const Color(0xFFF4F4F5),
-              onPressed: () => Navigator.pop(context),
-              child: const Icon(
-                CupertinoIcons.xmark,
-                size: 18,
-                color: Color(0xFF52525B),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 17),
-        ClipRRect(
-          borderRadius: SasangRadii.contentCard,
-          child: SizedBox(
-            height: 150,
-            width: double.infinity,
-            child: MapPreview(mode: MapMode.world, countryCode: product.code),
+    SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SasangSheetDragHandle(),
+          const SizedBox(
+            key: Key('map-store-modal-top-space'),
+            height: SasangSemanticSpacing.medium,
           ),
-        ),
-        SizedBox(height: 17),
-        Text(
-          product.description,
-          style: const TextStyle(
-            color: Color(0xFF52525B),
-            fontSize: 14,
-            height: 1.42,
-          ),
-        ),
-        SizedBox(height: 17),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              tr('지도 가격'),
-              style: TextStyle(
-                color: SasangColors.secondary,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('국가별 상세 지도'),
+                      style: SasangSemanticTypography.caption.copyWith(
+                        color: SasangSemanticColors.accentText,
+                      ),
+                    ),
+                    const SizedBox(height: SasangSemanticSpacing.xSmall),
+                    Text(
+                      product.name,
+                      style: SasangSemanticTypography.sheetTitle,
+                    ),
+                  ],
+                ),
               ),
+              SasangSheetCloseButton(onPressed: () => Navigator.pop(context)),
+            ],
+          ),
+          const SizedBox(height: SasangSemanticSpacing.large),
+          ClipRRect(
+            borderRadius: SasangSemanticRadii.contentCard,
+            // sasang-design-exception: Country preview container keeps fixed 150dp height inside detail sheet.
+            child: SizedBox(
+              height: 150,
+              width: double.infinity,
+              child: MapPreview(mode: MapMode.world, countryCode: product.code),
             ),
-            Text(
-              product.priceLabel,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: SasangSemanticSpacing.large),
+          Text(
+            product.description,
+            style: SasangSemanticTypography.body.copyWith(
+              color: SasangSemanticColors.textSecondary,
             ),
-          ],
-        ),
-        SizedBox(height: 17),
-        SasangPrimaryButton(onPressed: null, label: tr('출시 예정')),
-      ],
+          ),
+          const SizedBox(height: SasangSemanticSpacing.large),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                tr('지도 가격'),
+                style: SasangSemanticTypography.supporting.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                product.priceLabel,
+                style: SasangSemanticTypography.sectionTitle,
+              ),
+            ],
+          ),
+          const SizedBox(height: SasangSemanticSpacing.large),
+          SasangPrimaryButton(onPressed: null, label: tr('출시 예정')),
+        ],
+      ),
     ),
   );
 }
@@ -363,19 +330,20 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoButton(
     padding: EdgeInsets.zero,
-    borderRadius: SasangRadii.contentCard,
+    borderRadius: SasangSemanticRadii.contentCard,
     onPressed: onPressed,
     child: Container(
       key: Key('map-store-product-${product.code}'),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: SasangRadii.contentCard,
-        border: Border.all(color: SasangColors.border, width: .8),
+        color: SasangSemanticColors.surface,
+        borderRadius: SasangSemanticRadii.contentCard,
+        border: Border.fromBorderSide(SasangBorders.subtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // sasang-design-exception: Fixed 104dp map preview height aligns cards across the 2-column grid.
           SizedBox(
             height: 104,
             width: double.infinity,
@@ -383,7 +351,7 @@ class _ProductCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(SasangSemanticSpacing.medium),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -391,50 +359,54 @@ class _ProductCard extends StatelessWidget {
                     product.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: SasangColors.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: SasangSemanticTypography.bodyStrong,
                   ),
-                  SizedBox(height: 7),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      tr('출시 예정'),
-                      style: TextStyle(
-                        color: Color(0xFF64748B),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: SasangSemanticSpacing.xSmall),
                   Text(
                     product.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: SasangColors.secondary,
-                      fontSize: 11,
-                      height: 1.45,
+                    style: SasangSemanticTypography.caption.copyWith(
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
                   const Spacer(),
-                  Text(
-                    product.priceLabel,
-                    style: const TextStyle(
-                      color: SasangColors.ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          product.priceLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SasangSemanticTypography.groupLabel,
+                        ),
+                      ),
+                      const SizedBox(width: SasangSemanticSpacing.xSmall),
+                      Flexible(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SasangSemanticSpacing.small,
+                              vertical: SasangSemanticSpacing.optical,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: SasangSemanticColors.surfaceSubtle,
+                              borderRadius: SasangSemanticRadii.pill,
+                            ),
+                            child: Text(
+                              tr('출시 예정'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: SasangSemanticTypography.micro.copyWith(
+                                color:
+                                    SasangSemanticColors.tertiaryTextAccessible,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

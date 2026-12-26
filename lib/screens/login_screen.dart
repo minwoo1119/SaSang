@@ -19,7 +19,7 @@ class LoginScreen extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+        padding: const EdgeInsets.all(SasangSemanticSpacing.xLarge),
         child: Column(
           children: [
             Expanded(
@@ -28,21 +28,17 @@ class LoginScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(9),
+                      padding: const EdgeInsets.all(
+                        SasangSemanticSpacing.small,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(31),
-                        border: Border.all(color: SasangColors.divider),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1418181B),
-                            blurRadius: 18,
-                            offset: Offset(0, 8),
-                          ),
-                        ],
+                        color: SasangSemanticColors.surface,
+                        borderRadius: SasangSemanticRadii.sheet,
+                        border: Border.fromBorderSide(SasangBorders.subtle),
+                        boxShadow: SasangElevation.low,
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(23),
+                        borderRadius: SasangSemanticRadii.contentCard,
                         child: Image.asset(
                           'assets/images/icon.png',
                           width: 76,
@@ -50,7 +46,7 @@ class LoginScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: SasangSemanticSpacing.xLarge),
                     Image.asset(
                       'assets/images/main-text-design.png',
                       width: 140,
@@ -59,19 +55,14 @@ class LoginScreen extends StatelessWidget {
                     ),
                     Text(
                       tr('사진으로 채우는 여행 지도'),
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF3F3F46),
-                      ),
+                      style: SasangSemanticTypography.sectionTitle,
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: SasangSemanticSpacing.small),
                     Text(
                       tr('방문한 지역을 고르고, 그 경계 안에 내 사진을 담아보세요.'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: SasangColors.secondary,
-                        height: 1.5,
+                      style: SasangSemanticTypography.body.copyWith(
+                        color: SasangSemanticColors.textSecondary,
                       ),
                     ),
                   ],

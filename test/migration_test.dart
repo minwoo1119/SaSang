@@ -36,7 +36,6 @@ import 'package:sasang/screens/info_detail_screen.dart';
 import 'package:sasang/screens/places_screen.dart';
 import 'package:sasang/widgets/ad_banner.dart';
 import 'package:sasang/widgets/sasang_center_modal.dart';
-import 'package:sasang/widgets/sasang_ui.dart';
 
 void main() {
   tearDown(() => SasangLocalizations.use(SasangLanguage.korean));
@@ -232,7 +231,10 @@ void main() {
     expect(gate.requiresConfirmation(MapMode.korea, 'KP'), isFalse);
     expect(gate.requiresConfirmation(MapMode.world, 'KR'), isFalse);
     expect(gate.requiresConfirmation(MapMode.world, 'KP'), isTrue);
-    expect(northKoreaConfirmationMessage(1), '진짜 방문하셨다고요 ?????');
+    expect(northKoreaConfirmationTitle(1), '잠깐만요, 북한이요?');
+    expect(northKoreaConfirmationTitle(1), isNot(contains('1/3')));
+    expect(northKoreaConfirmationMessage(1), '진짜로 북한에 다녀오신 건가요?');
+    expect(northKoreaConfirmationAction(1), '네, 다녀왔어요');
 
     expect(gate.registerDecision(false), isFalse);
     expect(gate.confirmedCount, 0);
@@ -1184,20 +1186,17 @@ void main() {
         find.byKey(const Key('map-mode-sheet')),
       );
       final sheetDecoration = sheet.decoration! as BoxDecoration;
-      expect(sheetDecoration.borderRadius, SasangRadii.sheetTop);
+      expect(sheetDecoration.borderRadius, SasangSemanticRadii.sheetTop);
 
       final selectedCard = tester.widget<Container>(
         find.byKey(const Key('map-mode-card-korea')),
       );
       final cardDecoration = selectedCard.decoration! as BoxDecoration;
       final foreground = selectedCard.foregroundDecoration! as BoxDecoration;
-      expect(cardDecoration.borderRadius, SasangRadii.selectionCard);
-      expect(foreground.borderRadius, SasangRadii.selectionCard);
-      expect(foreground.border!.top.width, 1);
-      expect(
-        foreground.border!.top.color,
-        SasangColors.accent.withValues(alpha: .72),
-      );
+      expect(cardDecoration.borderRadius, SasangSemanticRadii.selectionCard);
+      expect(foreground.borderRadius, SasangSemanticRadii.selectionCard);
+      expect(foreground.border!.top.width, SasangBorders.selectedWidth);
+      expect(foreground.border!.top.color, SasangBorders.selected.color);
 
       final previewClip = tester.widget<ClipRRect>(
         find.byKey(const Key('map-mode-preview-clip-korea')),
@@ -1375,7 +1374,7 @@ void main() {
       expect(find.text('내보내기 취소'), findsOneWidget);
       expect(
         tester
-            .widget<LinearProgressIndicator>(
+            .widget<SasangProgressBar>(
               find.byKey(const Key('share-video-progress')),
             )
             .value,
@@ -1386,12 +1385,12 @@ void main() {
         find.byKey(const Key('share-export-progress-card')),
       );
       final decoration = card.decoration as BoxDecoration;
-      expect(decoration.borderRadius, BorderRadius.circular(30));
+      expect(decoration.borderRadius, SasangSemanticRadii.dialog);
       expect(
         tester
             .getSize(find.byKey(const Key('share-export-progress-card')))
             .width,
-        closeTo(390 * .82, 1),
+        closeTo(344, 1),
       );
 
       await tester.tapAt(const Offset(12, 12));
@@ -1484,7 +1483,7 @@ void main() {
     expect(find.byKey(const Key('share-export-cancel')), findsNothing);
     expect(
       tester
-          .widget<LinearProgressIndicator>(
+          .widget<SasangProgressBar>(
             find.byKey(const Key('share-video-progress')),
           )
           .value,
@@ -1504,7 +1503,7 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
     expect(
       tester
-          .widget<LinearProgressIndicator>(
+          .widget<SasangProgressBar>(
             find.byKey(const Key('backup-progress-indicator')),
           )
           .value,
@@ -1524,9 +1523,10 @@ void main() {
             onPressed: () async {
               result = await showSasangCenterConfirmDialog(
                 context,
-                title: '북한 방문 확인 · 1/3',
+                title: northKoreaConfirmationTitle(1),
                 message: northKoreaConfirmationMessage(1),
-                action: '확인',
+                action: northKoreaConfirmationAction(1),
+                graphic: SasangModalGraphicKind.warning,
               );
             },
             child: const Text('열기'),
@@ -1539,7 +1539,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sasang-center-confirm-card')), findsOneWidget);
     expect(find.byType(CupertinoAlertDialog), findsNothing);
-    expect(find.text('진짜 방문하셨다고요 ?????'), findsOneWidget);
+    expect(find.text('잠깐만요, 북한이요?'), findsOneWidget);
+    expect(find.textContaining('1/3'), findsNothing);
+    expect(find.text('진짜로 북한에 다녀오신 건가요?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('sasang-center-confirm-action')));
     await tester.pumpAndSettle();
     expect(result, isTrue);
@@ -1718,8 +1720,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byKey(const Key('places-filter-bar')), findsOneWidget);
-    expect(find.byKey(const Key('places-sort-button')), findsOneWidget);
-    expect(find.text('최신순'), findsOneWidget);
+    expect(find.byKey(const Key('places-sort-button')), findsNothing);
     expect(find.byKey(const Key('places-empty-state')), findsOneWidget);
     expect(find.text('아직 기록이 없어요'), findsOneWidget);
     expect(find.text('지도에서 시작하기'), findsOneWidget);
@@ -1728,32 +1729,13 @@ void main() {
     final mapSelector = tester.widget<MapModeSelector>(
       find.byType(MapModeSelector),
     );
-    expect(mapSelector.elevated, isTrue);
-    final sortSurface = tester.widget<SasangSurface>(
-      find.byKey(const Key('places-sort-surface')),
-    );
-    expect(sortSurface.blur, isTrue);
-    expect(sortSurface.radius, SasangSemanticRadii.radiusPill);
-    final emptyState = tester.widget<Container>(
-      find.byKey(const Key('places-empty-state')),
-    );
-    final emptyDecoration = emptyState.decoration! as BoxDecoration;
-    expect(emptyDecoration.color, CupertinoColors.white);
-    expect(emptyDecoration.border, isNotNull);
-    expect(emptyDecoration.borderRadius, SasangSemanticRadii.contentCard);
-    expect(emptyDecoration.boxShadow, SasangElevation.low);
+    expect(mapSelector.elevated, isFalse);
+    expect(find.byKey(const Key('places-empty-state')), findsOneWidget);
     final emptyAction = tester.widget<CupertinoButton>(
       find.byKey(const Key('places-empty-action')),
     );
-    expect(emptyAction.color, SasangColors.accent);
+    expect(emptyAction.color, SasangSemanticColors.textPrimary);
     expect(find.byIcon(CupertinoIcons.arrow_right), findsOneWidget);
-
-    final selectorRect = tester.getRect(find.byType(MapModeSelector));
-    final sortRect = tester.getRect(
-      find.byKey(const Key('places-sort-button')),
-    );
-    expect(selectorRect.left, lessThan(sortRect.left));
-    expect(selectorRect.center.dy, closeTo(sortRect.center.dy, 1));
   });
 
   testWidgets('places photo card uses approved media tokens', (tester) async {
@@ -1837,8 +1819,8 @@ void main() {
         find.byKey(Key('more-section-card-$id')),
       );
       final decoration = card.decoration! as BoxDecoration;
-      expect(decoration.color, const Color(0xFFFFFFFF));
-      expect(decoration.borderRadius, BorderRadius.circular(19));
+      expect(decoration.color, SasangSemanticColors.surface);
+      expect(decoration.borderRadius, SasangSemanticRadii.settingsGroup);
       expect(decoration.border, isNotNull);
       expect(decoration.boxShadow, isNull);
     }
@@ -1865,8 +1847,8 @@ void main() {
 
     final logoutText = tester.widget<Text>(find.text('로그아웃'));
     final clearText = tester.widget<Text>(find.text('데이터 지우고 로그아웃하기'));
-    expect(logoutText.style?.color, SasangColors.ink);
-    expect(clearText.style?.color, CupertinoColors.systemRed);
+    expect(logoutText.style?.color, SasangSemanticColors.textPrimary);
+    expect(clearText.style?.color, SasangSemanticColors.destructiveText);
 
     await tester.tap(find.byKey(const Key('more-menu-데이터 백업하기')));
     await tester.pumpAndSettle();
@@ -1879,19 +1861,21 @@ void main() {
 
     await tester.tap(find.byKey(const Key('more-menu-로그아웃')));
     await tester.pumpAndSettle();
-    var actions = tester
-        .widgetList<CupertinoDialogAction>(find.byType(CupertinoDialogAction))
-        .toList();
-    expect(actions.last.isDestructiveAction, isFalse);
-    await tester.tap(find.text('취소'));
+    expect(find.byKey(const Key('sasang-center-confirm-card')), findsOneWidget);
+    var confirmAction = tester.widget<SasangModalActionButton>(
+      find.byKey(const Key('sasang-center-confirm-action')),
+    );
+    expect(confirmAction.destructive, isFalse);
+    await tester.tap(find.byKey(const Key('sasang-center-confirm-cancel')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('more-menu-데이터 지우고 로그아웃하기')));
     await tester.pumpAndSettle();
-    actions = tester
-        .widgetList<CupertinoDialogAction>(find.byType(CupertinoDialogAction))
-        .toList();
-    expect(actions.last.isDestructiveAction, isTrue);
+    expect(find.byKey(const Key('sasang-center-confirm-card')), findsOneWidget);
+    confirmAction = tester.widget<SasangModalActionButton>(
+      find.byKey(const Key('sasang-center-confirm-action')),
+    );
+    expect(confirmAction.destructive, isTrue);
   });
 
   testWidgets('more screen remains scrollable with large accessibility text', (

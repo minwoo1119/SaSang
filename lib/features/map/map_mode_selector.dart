@@ -73,11 +73,12 @@ class MapModeSelector extends StatelessWidget {
           )
         : Container(
             key: const Key('map-mode-selector-pill'),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .92),
+            padding: const EdgeInsets.symmetric(
+              horizontal: SasangSemanticSpacing.medium,
+            ),
+            decoration: const BoxDecoration(
+              color: SasangSemanticColors.surfaceSubtle,
               borderRadius: SasangSemanticRadii.pill,
-              border: Border.fromBorderSide(SasangBorders.subtle),
             ),
             child: content,
           );
@@ -95,7 +96,7 @@ class MapModeSelector extends StatelessWidget {
     final selected = await showModalBottomSheet<OwnedMapItem>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: .30),
+      barrierColor: SasangSemanticColors.sheetScrim,
       isScrollControlled: true,
       builder: (sheetContext) => _OwnedMapSheet(
         maps: ownedMaps,
@@ -147,53 +148,46 @@ class _OwnedMapSheet extends StatelessWidget {
         key: const Key('map-mode-sheet'),
         width: double.infinity,
         decoration: const BoxDecoration(
-          color: SasangColors.background,
-          borderRadius: SasangRadii.sheetTop,
+          color: SasangSemanticColors.surface,
+          borderRadius: SasangSemanticRadii.sheetTop,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 9),
-            Container(
-              key: const Key('owned-map-drag-handle'),
-              width: 36,
-              height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4D4D8),
-                borderRadius: SasangRadii.pill,
-              ),
+            const SizedBox(height: SasangSemanticSpacing.medium),
+            const KeyedSubtree(
+              key: Key('owned-map-drag-handle'),
+              child: SasangSheetDragHandle(),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 17, 12, 14),
+              padding: const EdgeInsets.fromLTRB(
+                SasangSemanticSpacing.sheet,
+                SasangSemanticSpacing.large,
+                SasangSemanticSpacing.medium,
+                SasangSemanticSpacing.medium,
+              ),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tr('내 지도'), style: SasangTypography.sheetTitle),
-                        SizedBox(height: 5),
+                        Text(
+                          tr('내 지도'),
+                          style: SasangSemanticTypography.sheetTitle,
+                        ),
+                        const SizedBox(height: SasangSemanticSpacing.xSmall),
                         Text(
                           tr('보유한 지도 ${maps.length}개'),
                           key: const Key('owned-map-count'),
-                          style: const TextStyle(
-                            color: SasangColors.secondary,
-                            fontSize: 13,
-                          ),
+                          style: SasangSemanticTypography.supporting,
                         ),
                       ],
                     ),
                   ),
-                  CupertinoButton(
-                    key: const Key('owned-map-close-button'),
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 44),
+                  SasangSheetCloseButton(
+                    buttonKey: const Key('owned-map-close-button'),
                     onPressed: () => Navigator.pop(context),
-                    child: const Icon(
-                      CupertinoIcons.xmark,
-                      size: 19,
-                      color: SasangColors.ink,
-                    ),
                   ),
                 ],
               ),
@@ -202,7 +196,12 @@ class _OwnedMapSheet extends StatelessWidget {
               fit: FlexFit.loose,
               child: SingleChildScrollView(
                 key: const Key('owned-map-scroll-view'),
-                padding: const EdgeInsets.fromLTRB(20, 3, 20, 20),
+                padding: const EdgeInsets.fromLTRB(
+                  SasangSemanticSpacing.sheet,
+                  SasangSemanticSpacing.xSmall,
+                  SasangSemanticSpacing.sheet,
+                  SasangSemanticSpacing.sheet,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -214,7 +213,7 @@ class _OwnedMapSheet extends StatelessWidget {
                       previewAssets: previewAssets,
                     ),
                     if (purchasedMaps.isNotEmpty) ...[
-                      SizedBox(height: 24),
+                      const SizedBox(height: SasangSemanticSpacing.xLarge),
                       _OwnedMapGroup(
                         title: tr('추가 지도'),
                         showTitle: true,
@@ -229,18 +228,28 @@ class _OwnedMapSheet extends StatelessWidget {
             ),
             Container(
               decoration: const BoxDecoration(
-                color: SasangColors.background,
+                color: SasangSemanticColors.surface,
                 border: Border(
-                  top: BorderSide(color: SasangColors.border, width: .6),
+                  top: BorderSide(
+                    color: SasangSemanticColors.borderSubtle,
+                    width: SasangBorders.hairlineWidth,
+                  ),
                 ),
               ),
-              padding: EdgeInsets.fromLTRB(20, 7, 20, bottom),
+              padding: EdgeInsets.fromLTRB(
+                SasangSemanticSpacing.sheet,
+                SasangSemanticSpacing.small,
+                SasangSemanticSpacing.sheet,
+                bottom,
+              ),
               child: SizedBox(
                 width: double.infinity,
                 height: 48 + math.max(0.0, textScale - 1) * 18,
                 child: CupertinoButton(
                   key: const Key('map-store-browse-button'),
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SasangSemanticSpacing.xSmall,
+                  ),
                   onPressed: onBrowseStore,
                   child: Row(
                     children: [
@@ -249,10 +258,8 @@ class _OwnedMapSheet extends StatelessWidget {
                           tr('새로운 지도 둘러보기'),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: SasangColors.accent,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                          style: SasangSemanticTypography.button.copyWith(
+                            color: SasangSemanticColors.accentText,
                           ),
                         ),
                       ),
@@ -349,16 +356,13 @@ class _OwnedMapCard extends StatelessWidget {
     child: Container(
       key: Key('map-mode-card-${map.id}'),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: SasangRadii.selectionCard,
+        color: SasangSemanticColors.surface,
+        borderRadius: SasangSemanticRadii.selectionCard,
       ),
       foregroundDecoration: BoxDecoration(
-        borderRadius: SasangRadii.selectionCard,
-        border: Border.all(
-          color: selected
-              ? SasangColors.accent.withValues(alpha: .72)
-              : SasangColors.border,
-          width: selected ? 1 : .7,
+        borderRadius: SasangSemanticRadii.selectionCard,
+        border: Border.fromBorderSide(
+          selected ? SasangBorders.selected : SasangBorders.subtle,
         ),
       ),
       child: ClipRRect(

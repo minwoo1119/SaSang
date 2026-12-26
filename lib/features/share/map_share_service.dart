@@ -627,15 +627,18 @@ class _MapShareRenderer {
       weight: FontWeight.w800,
     );
 
-    final mapTop = height * .22;
-    final mapHeight = height * .58;
+    final safeZoom = mapZoom.clamp(1, 4.5).toDouble();
+    final mapTop = height * .175;
+    final mapHeight = height * .635;
+    final mapHorizontalMargin = mode == MapMode.world && safeZoom == 1
+        ? width * .04
+        : margin;
     final mapRect = Rect.fromLTWH(
-      margin,
+      mapHorizontalMargin,
       mapTop,
-      width - margin * 2,
+      width - mapHorizontalMargin * 2,
       mapHeight,
     );
-    final safeZoom = mapZoom.clamp(1, 4.5).toDouble();
     final contentRect = mapContentRect(mapRect.size, asset);
     final focus = focusAssetPoint == null
         ? mapRect.size.center(Offset.zero)
