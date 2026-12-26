@@ -31,8 +31,7 @@ function signedArea(ring) {
   let area = 0;
   for (let index = 0; index < ring.length - 1; index += 1) {
     area +=
-      ring[index][0] * ring[index + 1][1] -
-      ring[index + 1][0] * ring[index][1];
+      ring[index][0] * ring[index + 1][1] - ring[index + 1][0] * ring[index][1];
   }
   return area / 2;
 }
@@ -73,10 +72,10 @@ function simplifyOpenLine(points, toleranceSquared) {
   }
   if (maxDistance <= toleranceSquared) return [points[0], points.at(-1)];
   return [
-    ...simplifyOpenLine(points.slice(0, splitIndex + 1), toleranceSquared).slice(
-      0,
-      -1,
-    ),
+    ...simplifyOpenLine(
+      points.slice(0, splitIndex + 1),
+      toleranceSquared,
+    ).slice(0, -1),
     ...simplifyOpenLine(points.slice(splitIndex), toleranceSquared),
   ];
 }
@@ -93,9 +92,7 @@ function simplifyRing(ring, tolerance) {
     const dy = point[1] - open[anchor][1];
     const bestDx = open[best][0] - open[anchor][0];
     const bestDy = open[best][1] - open[anchor][1];
-    return dx * dx + dy * dy > bestDx * bestDx + bestDy * bestDy
-      ? index
-      : best;
+    return dx * dx + dy * dy > bestDx * bestDx + bestDy * bestDy ? index : best;
   }, 0);
   const rotated = [...open.slice(anchor), ...open.slice(0, anchor)];
   const split = (opposite - anchor + open.length) % open.length;
@@ -130,13 +127,55 @@ function ringsToGeometry(rings) {
     : { type: "MultiPolygon", coordinates: polygons };
 }
 
+function polygonsFromGeometry(geometry) {
+  return geometry.type === "Polygon"
+    ? [geometry.coordinates]
+    : geometry.coordinates;
+}
+
+function geometryArea(geometry) {
+  return polygonsFromGeometry(geometry).reduce(
+    (total, polygon) => total + Math.abs(signedArea(polygon[0])),
+    0,
+  );
+}
+
+function mergeFeaturesByCode(features) {
+  const grouped = new Map();
+  for (const feature of features) {
+    const current = grouped.get(feature.properties.code) ?? [];
+    current.push(feature);
+    grouped.set(feature.properties.code, current);
+  }
+  return [...grouped.values()].map((group) => {
+    if (group.length === 1) return group[0];
+    const primary = group.reduce((largest, current) =>
+      geometryArea(current.geometry) > geometryArea(largest.geometry)
+        ? current
+        : largest,
+    );
+    const coordinates = group.flatMap(({ geometry }) =>
+      polygonsFromGeometry(geometry),
+    );
+    return {
+      type: "Feature",
+      properties: primary.properties,
+      geometry: {
+        type: coordinates.length === 1 ? "Polygon" : "MultiPolygon",
+        coordinates: coordinates.length === 1 ? coordinates[0] : coordinates,
+      },
+    };
+  });
+}
+
 function readShp(buffer, tolerance) {
   const geometries = [];
-  for (let offset = 100; offset < buffer.length; ) {
+  for (let offset = 100; offset < buffer.length;) {
     const contentLength = buffer.readUInt32BE(offset + 4) * 2;
     const contentOffset = offset + 8;
     const shapeType = buffer.readUInt32LE(contentOffset);
-    if (shapeType !== 5) throw new Error(`Unsupported SHP shape type: ${shapeType}`);
+    if (shapeType !== 5)
+      throw new Error(`Unsupported SHP shape type: ${shapeType}`);
     const partCount = buffer.readUInt32LE(contentOffset + 36);
     const pointCount = buffer.readUInt32LE(contentOffset + 40);
     const partIndexes = Array.from({ length: partCount }, (_, index) =>
@@ -167,6 +206,11 @@ function argument(name) {
   return process.argv[index + 1];
 }
 
+function optionalArgument(name) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? null : (process.argv[index + 1] ?? null);
+}
+
 async function main() {
   const shpPath = argument("shp");
   const dbfPath = argument("dbf");
@@ -174,28 +218,46 @@ async function main() {
   const codeField = argument("code-field");
   const nameField = argument("name-field");
   const tolerance = Number(argument("tolerance"));
+  const includeCodesPath = optionalArgument("include-codes-file");
   const [shp, dbf] = await Promise.all([readFile(shpPath), readFile(dbfPath)]);
   const geometries = readShp(shp, tolerance);
   const rows = readDbf(dbf);
   if (geometries.length !== rows.length) {
     throw new Error("SHP and DBF record counts do not match.");
   }
-  const features = rows
-    .map((properties, index) => ({
-      type: "Feature",
-      properties: {
-        code: properties[codeField],
-        name: properties[nameField],
-      },
-      geometry: geometries[index],
-    }))
-    .sort((left, right) => left.properties.code.localeCompare(right.properties.code));
+  let features = rows.map((properties, index) => ({
+    type: "Feature",
+    properties: {
+      code: properties[codeField],
+      name: properties[nameField],
+    },
+    geometry: geometries[index],
+  }));
+  if (includeCodesPath) {
+    const { codes } = JSON.parse(await readFile(includeCodesPath, "utf8"));
+    const includedCodes = new Set(codes);
+    features = mergeFeaturesByCode(
+      features.filter(({ properties }) => includedCodes.has(properties.code)),
+    );
+    const generatedCodes = new Set(
+      features.map(({ properties }) => properties.code),
+    );
+    const missingCodes = codes.filter((code) => !generatedCodes.has(code));
+    if (missingCodes.length > 0) {
+      throw new Error(`Missing included codes: ${missingCodes.join(", ")}`);
+    }
+  }
+  features.sort((left, right) =>
+    left.properties.code.localeCompare(right.properties.code),
+  );
   await writeFile(
     outputPath,
     `${JSON.stringify({ type: "FeatureCollection", features })}\n`,
     "utf8",
   );
-  console.log(`Prepared ${features.length} features from ${basename(shpPath)}.`);
+  console.log(
+    `Prepared ${features.length} features from ${basename(shpPath)}.`,
+  );
 }
 
 await main();

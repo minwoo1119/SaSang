@@ -66,10 +66,10 @@ SOFTWARE.
 
 ## World country boundaries
 
-- Dataset: Natural Earth Admin-0 Countries, 1:110m
-- Version: 5.1.2
-- Source: https://www.naturalearthdata.com/downloads/110m-cultural-vectors/
-- Direct archive: https://naciscdn.org/naturalearth/110m/cultural/ne_110m_admin_0_countries.zip
+- Dataset: Natural Earth Admin-0 Countries, 1:50m
+- Version: 5.1.1
+- Source: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/
+- Direct archive: https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip
 - License: public domain / CC0 1.0
 - Boundary policy: Natural Earth's default de facto viewpoint
 

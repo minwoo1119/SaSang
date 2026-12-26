@@ -9,7 +9,8 @@ const load = (name) =>
   );
 const koreaSource = load("korea-sigungu-2025-2q.geojson");
 const koreaLocalizations = load("korea-region-localizations.json");
-const worldSource = load("natural-earth-admin0-5.1.2.geojson");
+const worldSource = load("natural-earth-admin0-50m-5.1.1.geojson");
+const worldCountryCodes = load("world-country-codes.json");
 
 function assertValidMap(map, codePattern) {
   assert.ok(map.regions.length > 0);
@@ -174,6 +175,10 @@ test("generates complete multilingual names for every Korea region", () => {
 test("generates world countries with ISO alpha-2 codes", () => {
   const result = generateMap(worldSource, MAP_CONFIGS.world);
   assert.equal(result.regions.length, 175);
+  assert.deepEqual(
+    result.regions.map(({ code }) => code),
+    worldCountryCodes.codes,
+  );
   assertValidMap(result, /^[A-Z]{2}$/);
   assert.equal(result.regions.find(({ code }) => code === "US")?.name, "미국");
   assert.equal(result.regions.find(({ code }) => code === "JP")?.name, "일본");
@@ -197,9 +202,18 @@ test("generates world countries with ISO alpha-2 codes", () => {
     result.regions.some(({ geometryType }) => geometryType === "MultiPolygon"),
   );
   assert.deepEqual(result.metadata.excludedFeatures, [
-    "Turkish Republic of Northern Cyprus",
+    "Northern Cyprus",
+    "Siachen Glacier",
     "Somaliland",
   ]);
+  assert.equal(result.metadata.version, "natural-earth-admin0-5.1.1-50m-v1");
+  assert.equal(result.metadata.countryCodeSetVersion, "world-country-codes-v1");
+  assert.ok(
+    result.regions.reduce(
+      (total, { path }) => total + (path.match(/ L/g)?.length ?? 0),
+      0,
+    ) > 90000,
+  );
   assert.equal(result.projection.geographic, true);
   const france = result.regions.find(({ code }) => code === "FR");
   assert.ok(france.anchor.x > 350 && france.anchor.x < 380);

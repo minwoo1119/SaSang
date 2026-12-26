@@ -39,18 +39,38 @@ At least one polygon is always retained for every administrative region.
 
 ## World
 
-- Geometry: Natural Earth 1:110m Admin-0 Countries, version 5.1.2.
+- Geometry: Natural Earth 1:50m Admin-0 Countries, version 5.1.1.
 - Identifier: `ISO_A2_EH` (ISO 3166-1 alpha-2).
-- Input: `sources/natural-earth-admin0-5.1.2.geojson`.
+- Input: `sources/natural-earth-admin0-50m-5.1.1.geojson`.
 - Output: `assets/maps/world/countries.json`.
+
+The 1:50m source preserves substantially more coastline and border vertices
+than the previous 1:110m asset. `world-country-codes.json` keeps the existing
+175-country product set stable so saved visits and progress totals do not
+change as a side effect of the geometry upgrade. Source features that share an
+ISO code are combined into one Polygon/MultiPolygon region by
+`prepare-shapefile.mjs`.
+
+Prepare the committed GeoJSON from the official Natural Earth archive with:
+
+```bash
+node scripts/map-data/prepare-shapefile.mjs \
+  --shp ne_50m_admin_0_countries.shp \
+  --dbf ne_50m_admin_0_countries.dbf \
+  --output scripts/map-data/sources/natural-earth-admin0-50m-5.1.1.geojson \
+  --code-field ISO_A2_EH \
+  --name-field ADMIN \
+  --tolerance 0 \
+  --include-codes-file scripts/map-data/sources/world-country-codes.json
+```
 
 Country display names are localized to Korean during generation with
 `Intl.DisplayNames`. The original Natural Earth English name is preserved as
 `englishName` so the app can still support English-name search.
 
-Natural Earth features without a valid ISO alpha-2 code are not assigned an
-invented code. `Turkish Republic of Northern Cyprus` and `Somaliland` are
-therefore excluded and recorded in the generated asset metadata.
+Natural Earth features outside the stable country-code set are not assigned an
+invented code. Invalid-code features and the exclusion policy are recorded in
+the generated asset metadata.
 
 The old Seoul 2015 source and generator remain only as a regression fixture;
 the app does not import the Seoul-only generated asset.

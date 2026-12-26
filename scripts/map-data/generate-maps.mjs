@@ -8,8 +8,14 @@ const KOREA_INPUT = new URL(
   import.meta.url,
 );
 const WORLD_INPUT = new URL(
-  "./sources/natural-earth-admin0-5.1.2.geojson",
+  "./sources/natural-earth-admin0-50m-5.1.1.geojson",
   import.meta.url,
+);
+const WORLD_COUNTRY_CODES = JSON.parse(
+  readFileSync(
+    new URL("./sources/world-country-codes.json", import.meta.url),
+    "utf8",
+  ),
 );
 const KOREA_CODES = JSON.parse(
   readFileSync(
@@ -79,15 +85,16 @@ export const MAP_CONFIGS = {
     codePattern: /^[A-Z]{2}$/,
     regionProperties: null,
     metadata: {
-      version: "natural-earth-admin0-5.1.2-110m-v4",
-      generatedAt: "2026-05-13T00:00:00.000Z",
+      version: "natural-earth-admin0-5.1.1-50m-v1",
+      generatedAt: "2026-12-05T00:00:00.000Z",
       source:
-        "https://naciscdn.org/naturalearth/110m/cultural/ne_110m_admin_0_countries.zip",
+        "https://naciscdn.org/naturalearth/50m/cultural/ne_50m_admin_0_countries.zip",
       license: "CC0-1.0 / public domain",
-      referenceDate: "Natural Earth 5.1.2",
+      referenceDate: "Natural Earth 5.1.1",
       identifierPolicy:
-        "ISO 3166-1 alpha-2 (ISO_A2_EH); features without an ISO code are excluded; display names are localized to Korean, Japanese, and Simplified Chinese with Intl.DisplayNames and original names are preserved as englishName",
-      excludedFeatures: ["Turkish Republic of Northern Cyprus", "Somaliland"],
+        "ISO 3166-1 alpha-2 (ISO_A2_EH); the existing 175-country product set is preserved while duplicate source features sharing a code are combined; display names are localized to Korean, Japanese, and Simplified Chinese with Intl.DisplayNames and original names are preserved as englishName",
+      countryCodeSetVersion: WORLD_COUNTRY_CODES.metadata.version,
+      excludedFeatures: ["Northern Cyprus", "Siachen Glacier", "Somaliland"],
     },
     localizeNamesToKorean: true,
   },
