@@ -119,19 +119,22 @@ class _MapScreenState extends State<MapScreen> {
     Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const SasangSheetDragHandle(),
+        const SizedBox(height: SasangSemanticSpacing.medium),
         const AdBanner(placement: AdPlacement.home),
-        SizedBox(height: 8),
+        const SizedBox(height: SasangSemanticSpacing.small),
         Align(
           alignment: Alignment.centerRight,
           child: CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(
+              horizontal: SasangSemanticSpacing.large,
+              vertical: SasangSemanticSpacing.small,
+            ),
             onPressed: () => Navigator.pop(context),
             child: Text(
               tr('닫기'),
-              style: TextStyle(
-                color: SasangColors.ink,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
+              style: SasangSemanticTypography.button.copyWith(
+                color: SasangSemanticColors.textPrimary,
               ),
             ),
           ),
@@ -171,6 +174,7 @@ class _MapScreenState extends State<MapScreen> {
       title: tr('북한 방문 확인 · $attempt/3'),
       message: northKoreaConfirmationMessage(attempt),
       action: tr('확인'),
+      graphic: SasangModalGraphicKind.warning,
     );
     return _northKoreaVisitGate.registerDecision(approved);
   }
@@ -762,53 +766,32 @@ class _ShareSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 34,
-              height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4D4D8),
-                borderRadius: BorderRadius.circular(3),
-              ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SasangSheetDragHandle(),
+        const SizedBox(height: SasangSemanticSpacing.large),
+        Row(
+          children: [
+            Expanded(
+              child: Text(title, style: SasangSemanticTypography.sheetTitle),
             ),
-          ),
-          SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(child: Text(title, style: SasangTypography.sheetTitle)),
-              SizedBox(
-                width: 34,
-                height: 34,
-                child: CupertinoButton(
-                  key: const Key('share-sheet-close'),
-                  padding: EdgeInsets.zero,
-                  borderRadius: BorderRadius.circular(17),
-                  color: const Color(0xFFF4F4F5),
-                  onPressed: onCancel,
-                  child: const Icon(
-                    CupertinoIcons.xmark,
-                    size: 14,
-                    color: SasangColors.secondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 6),
-          Text(subtitle, style: SasangTypography.sheetDescription),
-          SizedBox(height: 18),
-          for (var index = 0; index < actions.length; index++) ...[
-            actions[index],
-            if (index != actions.length - 1) SizedBox(height: 2),
+            SasangSheetCloseButton(
+              buttonKey: const Key('share-sheet-close'),
+              onPressed: onCancel,
+            ),
           ],
+        ),
+        const SizedBox(height: SasangSemanticSpacing.xSmall),
+        Text(subtitle, style: SasangSemanticTypography.supporting),
+        const SizedBox(height: SasangSemanticSpacing.large),
+        for (var index = 0; index < actions.length; index++) ...[
+          actions[index],
+          if (index != actions.length - 1)
+            const SizedBox(height: SasangSemanticSpacing.optical),
         ],
-      ),
+      ],
     ),
   );
 }
@@ -819,61 +802,64 @@ class _ShareOptionRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.showDivider = false,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final bool showDivider;
 
   @override
-  Widget build(BuildContext context) => CupertinoButton(
-    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
-    onPressed: onTap,
-    child: Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(
-            color: Color(0xFFEAF3FF),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: SasangColors.accent, size: 20),
-        ),
-        SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: SasangColors.ink,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: showDivider
+          ? const Border(
+              bottom: BorderSide(
+                color: SasangSemanticColors.borderSubtle,
+                width: SasangBorders.hairlineWidth,
               ),
-              SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: SasangColors.secondary,
-                  fontSize: 13,
-                  height: 1.35,
-                  letterSpacing: -0.1,
-                ),
-              ),
-            ],
+            )
+          : null,
+    ),
+    child: CupertinoButton(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SasangSemanticSpacing.optical,
+        vertical: SasangSemanticSpacing.medium,
+      ),
+      onPressed: onTap,
+      child: Row(
+        children: [
+          Container(
+            // sasang-design-exception: Compact 44dp icon badge aligned with 42dp export preview column.
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: SasangSemanticColors.accentSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: SasangSemanticColors.accent, size: 20),
           ),
-        ),
-        const Icon(
-          CupertinoIcons.chevron_forward,
-          size: 16,
-          color: Color(0xFFC4C4C8),
-        ),
-      ],
+          const SizedBox(width: SasangSemanticSpacing.large),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: SasangSemanticTypography.optionTitle),
+                const SizedBox(height: SasangSemanticSpacing.xSmall),
+                Text(subtitle, style: SasangSemanticTypography.supporting),
+              ],
+            ),
+          ),
+          const SizedBox(width: SasangSemanticSpacing.small),
+          const Icon(
+            CupertinoIcons.chevron_forward,
+            size: 15,
+            color: SasangSemanticColors.textTertiary,
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -937,33 +923,38 @@ class _ExportFormatRow extends StatelessWidget {
     decoration: BoxDecoration(
       border: showDivider
           ? const Border(
-              bottom: BorderSide(color: SasangColors.border, width: .6),
+              bottom: BorderSide(
+                color: SasangSemanticColors.borderSubtle,
+                width: SasangBorders.hairlineWidth,
+              ),
             )
           : null,
     ),
     child: CupertinoButton(
-      padding: const EdgeInsets.symmetric(vertical: SasangSpacing.medium),
+      padding: const EdgeInsets.symmetric(
+        vertical: SasangSemanticSpacing.medium,
+      ),
       minimumSize: const Size(double.infinity, 84),
       onPressed: onTap,
       child: Row(
         children: [
           _ExportResultPreview(format: format, mode: previewMode),
-          SizedBox(width: SasangSpacing.large),
+          const SizedBox(width: SasangSemanticSpacing.large),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: SasangTypography.optionTitle),
-                SizedBox(height: SasangSpacing.xSmall),
-                Text(subtitle, style: SasangTypography.optionDescription),
+                Text(title, style: SasangSemanticTypography.optionTitle),
+                const SizedBox(height: SasangSemanticSpacing.xSmall),
+                Text(subtitle, style: SasangSemanticTypography.supporting),
               ],
             ),
           ),
-          SizedBox(width: SasangSpacing.small),
+          const SizedBox(width: SasangSemanticSpacing.small),
           const Icon(
             CupertinoIcons.chevron_forward,
             size: 15,
-            color: Color(0xFFB4B4BA),
+            color: SasangSemanticColors.textTertiary,
           ),
         ],
       ),
@@ -1035,6 +1026,7 @@ Future<_ExportDestination?> _showSasangExportDestinationPicker(
         icon: CupertinoIcons.arrow_down_to_line,
         title: tr('사진 보관함에 저장'),
         subtitle: tr('이 기기에 한 번 저장'),
+        showDivider: true,
         onTap: () => Navigator.pop(context, _ExportDestination.gallery),
       ),
       _ShareOptionRow(

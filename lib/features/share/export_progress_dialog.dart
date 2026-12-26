@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/sasang_localizations.dart';
-
 import '../../core/theme/sasang_theme.dart';
 import '../../widgets/sasang_center_modal.dart';
 import 'map_share_service.dart';
@@ -32,117 +30,87 @@ class ExportProgressDialog extends StatelessWidget {
     final terminal =
         progress.phase == MapExportPhase.failed ||
         progress.phase == MapExportPhase.cancelled;
+    final isFailed = progress.phase == MapExportPhase.failed;
 
     return SasangCenterModal(
       key: const Key('share-export-progress-dialog'),
       cardKey: const Key('share-export-progress-card'),
       semanticsLabel: tr('내보내기 진행'),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            state.title,
-            key: const Key('share-export-progress-title'),
-            style: const TextStyle(
-              color: SasangColors.ink,
-              fontSize: 23,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.45,
-              height: 1.22,
-            ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            state.description,
-            key: const Key('share-export-progress-description'),
-            style: const TextStyle(
-              color: SasangColors.secondary,
-              fontSize: 15,
-              height: 1.45,
-            ),
-          ),
-          if (!terminal) ...[
-            SizedBox(height: 28),
-            if (fraction != null) ...[
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${(fraction * 100).floor()}%',
-                  key: const Key('share-video-progress-percent'),
-                  style: const TextStyle(
-                    color: SasangColors.ink,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              SizedBox(height: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SasangSemanticSpacing.xLarge,
+          SasangSemanticSpacing.xxLarge,
+          SasangSemanticSpacing.xLarge,
+          SasangSemanticSpacing.xLarge,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!terminal) ...[
+              const SasangModalGraphic(kind: SasangModalGraphicKind.exporting),
+              const SizedBox(height: SasangSemanticSpacing.sheet),
+            ] else if (isFailed) ...[
+              const SasangModalGraphic(kind: SasangModalGraphicKind.warning),
+              const SizedBox(height: SasangSemanticSpacing.sheet),
             ],
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
+            Text(
+              state.title,
+              key: const Key('share-export-progress-title'),
+              textAlign: TextAlign.center,
+              style: SasangCenterModal.titleStyle,
+            ),
+            const SizedBox(height: SasangSemanticSpacing.small),
+            Text(
+              state.description,
+              key: const Key('share-export-progress-description'),
+              textAlign: TextAlign.center,
+              style: SasangCenterModal.descriptionStyle,
+            ),
+            if (!terminal) ...[
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
+              SasangProgressBar(
                 key: const Key('share-video-progress'),
                 value: fraction,
-                minHeight: 4,
-                backgroundColor: const Color(0xFFE9E9ED),
-                color: SasangColors.accent,
+                percentKey: const Key('share-video-progress-percent'),
               ),
-            ),
-            if (onCancel != null) ...[
-              SizedBox(height: 22),
+              if (onCancel != null) ...[
+                const SizedBox(height: SasangSemanticSpacing.sheet),
+                SizedBox(
+                  width: double.infinity,
+                  child: SasangModalQuietButton(
+                    key: const Key('share-export-cancel'),
+                    label: tr('내보내기 취소'),
+                    onPressed: onCancel!,
+                  ),
+                ),
+              ],
+            ] else if (onRetry != null && onClose != null) ...[
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
+              SasangModalButtonRow(
+                secondary: SasangModalActionButton(
+                  label: tr('닫기'),
+                  onPressed: onClose!,
+                ),
+                primary: SasangModalActionButton(
+                  key: const Key('share-export-retry'),
+                  label: tr('다시 시도'),
+                  emphasized: true,
+                  onPressed: onRetry!,
+                ),
+              ),
+            ] else if (onClose != null) ...[
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
               SizedBox(
                 width: double.infinity,
-                height: 46,
-                child: CupertinoButton(
-                  key: const Key('share-export-cancel'),
-                  padding: EdgeInsets.zero,
-                  color: const Color(0xFFF4F4F5),
-                  borderRadius: BorderRadius.circular(16),
-                  onPressed: onCancel,
-                  child: Text(
-                    tr('내보내기 취소'),
-                    style: TextStyle(
-                      color: SasangColors.ink,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                child: SasangModalActionButton(
+                  label: tr('닫기'),
+                  emphasized: true,
+                  onPressed: onClose!,
                 ),
               ),
             ],
-          ] else ...[
-            SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (onClose != null)
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    onPressed: onClose,
-                    child: Text(tr('닫기')),
-                  ),
-                if (onRetry != null) ...[
-                  SizedBox(width: 4),
-                  CupertinoButton(
-                    key: const Key('share-export-retry'),
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    color: SasangColors.accent,
-                    borderRadius: BorderRadius.circular(15),
-                    onPressed: onRetry,
-                    child: Text(
-                      tr('다시 시도'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
           ],
-        ],
+        ),
       ),
     );
   }

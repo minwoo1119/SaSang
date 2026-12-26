@@ -54,16 +54,10 @@ class _HomeShellState extends State<HomeShell> {
         child: Container(
           height: sasangBottomBarHeight,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(34),
-            border: Border.all(color: const Color(0xFFE4E4E7)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1A18181B),
-                blurRadius: 18,
-                offset: Offset(0, 8),
-              ),
-            ],
+            color: SasangSemanticColors.surface,
+            borderRadius: SasangSemanticRadii.navigation,
+            border: Border.fromBorderSide(SasangBorders.floating),
+            boxShadow: SasangElevation.floating,
           ),
           child: Row(
             children: [
@@ -114,7 +108,9 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? SasangColors.accent : SasangColors.secondary;
+    final color = selected
+        ? SasangSemanticColors.accent
+        : SasangSemanticColors.tertiaryTextAccessible;
     return Expanded(
       child: CupertinoButton(
         padding: EdgeInsets.zero,
@@ -122,14 +118,11 @@ class _TabItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 23, color: color),
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: SasangSemanticSpacing.optical),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: color,
-              ),
+              style: SasangSemanticTypography.tabLabel.copyWith(color: color),
             ),
           ],
         ),

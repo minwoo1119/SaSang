@@ -136,6 +136,7 @@ void main() {
                       title: '북한 방문 확인 · 1/3',
                       message: northKoreaConfirmationMessage(1),
                       action: '확인',
+                      graphic: SasangModalGraphicKind.warning,
                     ),
                     child: const Text('북한 선택'),
                   ),

@@ -308,34 +308,18 @@ class _FeaturePage extends StatelessWidget {
             child: FittedBox(fit: BoxFit.scaleDown, child: visual),
           ),
         ),
-      Container(
-        width: 46,
-        height: 46,
-        decoration: const BoxDecoration(
-          color: Color(0xFFEAF4FF),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, color: SasangColors.accent, size: 24),
-      ),
-      const SizedBox(height: 18),
+      const SizedBox(height: SasangSemanticSpacing.xLarge),
       Text(
         title,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: SasangColors.ink,
-          fontSize: 27,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.7,
-        ),
+        style: SasangSemanticTypography.display,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: SasangSemanticSpacing.medium),
       Text(
         description,
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: SasangColors.secondary,
-          fontSize: 15,
-          height: 1.55,
+        style: SasangSemanticTypography.body.copyWith(
+          color: SasangSemanticColors.textSecondary,
         ),
       ),
     ],
@@ -363,18 +347,12 @@ class _VisualCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 270,
     height: 250,
-    padding: const EdgeInsets.all(24),
+    padding: const EdgeInsets.all(SasangSemanticSpacing.xLarge),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(32),
-      border: Border.all(color: SasangColors.border),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x1218181B),
-          blurRadius: 28,
-          offset: Offset(0, 12),
-        ),
-      ],
+      color: SasangSemanticColors.surface,
+      borderRadius: SasangSemanticRadii.sheet,
+      border: Border.fromBorderSide(SasangBorders.subtle),
+      boxShadow: SasangElevation.low,
     ),
     child: child,
   );

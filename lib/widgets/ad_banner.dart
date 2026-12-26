@@ -6,7 +6,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../core/config/sasang_build_flags.dart';
 import '../core/l10n/sasang_localizations.dart';
-
+import '../core/theme/sasang_theme.dart';
 import '../core/ads/sasang_ads.dart';
 
 const adBannerReservedHeight = 58.0;
@@ -114,12 +114,15 @@ class _AdBannerState extends State<AdBanner> {
           height: adBannerReservedHeight,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: const Color(0xFFF8F8FA),
-            borderRadius: BorderRadius.circular(14),
+            color: SasangSemanticColors.surface,
+            borderRadius: SasangSemanticRadii.compact,
+            border: Border.fromBorderSide(SasangBorders.subtle),
           ),
           child: Text(
             tr('광고'),
-            style: const TextStyle(color: Color(0xFFA1A1AA), fontSize: 11),
+            style: SasangSemanticTypography.caption.copyWith(
+              color: SasangSemanticColors.textTertiary,
+            ),
           ),
         ),
       );

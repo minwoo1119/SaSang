@@ -69,6 +69,63 @@ class SasangSurface extends StatelessWidget {
   }
 }
 
+class SasangSheetDragHandle extends StatelessWidget {
+  const SasangSheetDragHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      // sasang-design-exception: Bottom sheet drag handle optical dimensions are fixed 36x4dp.
+      width: 36,
+      height: 4,
+      decoration: const BoxDecoration(
+        color: SasangSemanticColors.disabledSurface,
+        borderRadius: SasangSemanticRadii.pill,
+      ),
+    ),
+  );
+}
+
+class SasangSheetCloseButton extends StatelessWidget {
+  const SasangSheetCloseButton({
+    required this.onPressed,
+    super.key,
+    this.buttonKey,
+  });
+
+  final VoidCallback onPressed;
+  final Key? buttonKey;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: tr('닫기'),
+    button: true,
+    child: CupertinoButton(
+      key: buttonKey,
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(
+        SasangComponentStates.minimumTargetSize,
+        SasangComponentStates.minimumTargetSize,
+      ),
+      onPressed: onPressed,
+      child: Container(
+        // sasang-design-exception: Compact 36dp circular visual inside 44dp accessible hit target.
+        width: 36,
+        height: 36,
+        decoration: const BoxDecoration(
+          color: SasangSemanticColors.surfaceSubtle,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          CupertinoIcons.xmark,
+          size: 15,
+          color: SasangSemanticColors.textSecondary,
+        ),
+      ),
+    ),
+  );
+}
+
 class SasangPrimaryButton extends StatelessWidget {
   const SasangPrimaryButton({
     required this.label,
@@ -84,52 +141,50 @@ class SasangPrimaryButton extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: double.infinity,
-    height: height,
-    child: CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      borderRadius: BorderRadius.circular(15),
-      color: SasangColors.accent,
-      disabledColor: const Color(0xFFE4E4E7),
-      onPressed: onPressed,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, color: Colors.white, size: 20),
-            SizedBox(width: 8),
-          ],
-          if (MediaQuery.textScalerOf(context).scale(1) >= 1.5)
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final foreground = enabled
+        ? SasangSemanticColors.surface
+        : SasangSemanticColors.tertiaryTextAccessible;
+    final textStyle = SasangSemanticTypography.button.copyWith(
+      color: foreground,
+    );
+    return SizedBox(
+      width: double.infinity,
+      height: height,
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(
+          horizontal: SasangSemanticSpacing.large,
+        ),
+        borderRadius: SasangSemanticRadii.control,
+        color: SasangSemanticColors.accent,
+        disabledColor: SasangSemanticColors.disabledSurface,
+        onPressed: onPressed,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, color: foreground, size: 20),
+              const SizedBox(width: SasangSemanticSpacing.small),
+            ],
+            if (MediaQuery.textScalerOf(context).scale(1) >= 1.5)
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: textStyle,
                 ),
-              ),
-            )
-          else
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.2,
-              ),
-            ),
-        ],
+              )
+            else
+              Text(label, style: textStyle),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class SasangTextButton extends StatelessWidget {
@@ -146,14 +201,17 @@ class SasangTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CupertinoButton(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    padding: const EdgeInsets.symmetric(
+      horizontal: SasangSemanticSpacing.medium,
+      vertical: SasangSemanticSpacing.small,
+    ),
     onPressed: onPressed,
     child: Text(
       label,
-      style: TextStyle(
-        color: destructive ? CupertinoColors.systemRed : SasangColors.accent,
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
+      style: SasangSemanticTypography.button.copyWith(
+        color: destructive
+            ? SasangSemanticColors.destructiveText
+            : SasangSemanticColors.accentText,
       ),
     ),
   );
@@ -229,16 +287,25 @@ Future<T?> showSasangSheet<T>(BuildContext context, Widget child) =>
     showModalBottomSheet<T>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.28),
+      barrierColor: SasangSemanticColors.sheetScrim,
       isScrollControlled: true,
       builder: (context) => SafeArea(
         top: false,
         child: Container(
-          margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFDFDFD),
-            borderRadius: BorderRadius.circular(28),
+          margin: const EdgeInsets.only(
+            left: SasangSemanticSpacing.small,
+            right: SasangSemanticSpacing.small,
+            bottom: SasangSemanticSpacing.small,
+          ),
+          padding: const EdgeInsets.fromLTRB(
+            SasangSemanticSpacing.sheet,
+            SasangSemanticSpacing.medium,
+            SasangSemanticSpacing.sheet,
+            SasangSemanticSpacing.sheet,
+          ),
+          decoration: const BoxDecoration(
+            color: SasangSemanticColors.surface,
+            borderRadius: SasangSemanticRadii.sheet,
           ),
           child: child,
         ),

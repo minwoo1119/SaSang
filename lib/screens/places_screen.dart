@@ -15,7 +15,7 @@ import '../features/photos/region_photo_flow.dart';
 import '../features/state/sasang_state.dart';
 import '../models/map_models.dart';
 import '../widgets/ad_banner.dart';
-import '../widgets/sasang_ui.dart';
+import '../widgets/sasang_center_modal.dart';
 
 class PlacesScreen extends StatefulWidget {
   const PlacesScreen({
@@ -59,89 +59,109 @@ class _PlacesScreenState extends State<PlacesScreen> {
   @override
   Widget build(BuildContext context) {
     final mode = widget.state.mode;
-    return SafeArea(
-      child: FutureBuilder<RegionMapAsset>(
-        future: widget.mapAsset ?? _maps.load(mode),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return Center(child: CupertinoActivityIndicator());
-          }
-          final regions = {
-            for (final region in snapshot.data!.regions) region.code: region,
-          };
-          final items = <_Place>[];
-          for (final entry in widget.state.regionPhotoAlbums.entries) {
-            final parts = entry.key.split(':');
-            if (parts.length != 2 || parts.first != mode.storageKey) continue;
-            final region = regions[parts.last];
-            if (region != null && entry.value.coverPhoto != null) {
-              items.add(_Place(mode, region, entry.value));
+    return ColoredBox(
+      color: SasangSemanticColors.canvas,
+      child: SafeArea(
+        child: FutureBuilder<RegionMapAsset>(
+          future: widget.mapAsset ?? _maps.load(mode),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CupertinoActivityIndicator());
             }
-          }
-          items.sort((a, b) {
-            final compared = a.latestDate.compareTo(b.latestDate);
-            return _newest ? -compared : compared;
-          });
-          return Column(
-            children: [
-              Padding(
-                key: const Key('places-filter-bar'),
-                padding: const EdgeInsets.fromLTRB(
-                  SasangSemanticSpacing.mapOverlayInset,
-                  SasangSemanticSpacing.mapOverlayInset,
-                  SasangSemanticSpacing.mapOverlayInset,
-                  18,
+            final regions = {
+              for (final region in snapshot.data!.regions) region.code: region,
+            };
+            final items = <_Place>[];
+            for (final entry in widget.state.regionPhotoAlbums.entries) {
+              final parts = entry.key.split(':');
+              if (parts.length != 2 || parts.first != mode.storageKey) continue;
+              final region = regions[parts.last];
+              if (region != null && entry.value.coverPhoto != null) {
+                items.add(_Place(mode, region, entry.value));
+              }
+            }
+            items.sort((a, b) {
+              final compared = a.latestDate.compareTo(b.latestDate);
+              return _newest ? -compared : compared;
+            });
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  key: const Key('places-filter-bar'),
+                  padding: const EdgeInsets.fromLTRB(
+                    SasangSemanticSpacing.pageInset,
+                    SasangSemanticSpacing.large,
+                    SasangSemanticSpacing.pageInset,
+                    SasangSemanticSpacing.medium,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tr('장소'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: SasangSemanticTypography.pageTitle.copyWith(
+                            letterSpacing: -0.6,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: SasangSemanticSpacing.small),
+                      MapModeSelector(
+                        value: mode,
+                        onChanged: widget.state.setMode,
+                      ),
+                      if (items.isNotEmpty) ...[
+                        const SizedBox(width: SasangSemanticSpacing.small),
+                        _SortButton(
+                          newest: _newest,
+                          onPressed: () => setState(() => _newest = !_newest),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    MapModeSelector(
-                      value: mode,
-                      onChanged: widget.state.setMode,
-                      elevated: true,
-                    ),
-                    SizedBox(width: SasangSemanticSpacing.small),
-                    _SortButton(
-                      newest: _newest,
-                      onPressed: () => setState(() => _newest = !_newest),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: items.isEmpty
-                    ? _empty()
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-                        itemCount: items.length + 1,
-                        itemBuilder: (context, index) {
-                          if (index == 1) {
-                            return const Padding(
-                              padding: EdgeInsets.fromLTRB(0, 12, 0, 20),
-                              child: AdBanner(placement: AdPlacement.places),
-                            );
-                          }
-                          final actual = index > 1 ? index - 1 : index;
-                          if (actual >= items.length) {
-                            return const SizedBox.shrink();
-                          }
-                          final item = items[actual];
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
-                            child: CupertinoButton(
-                              padding: EdgeInsets.zero,
-                              minimumSize: Size.zero,
-                              onPressed: () => _manage(item),
-                              child: Container(
-                                key: Key('places-card-${item.region.code}'),
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(
-                                  color: SasangSemanticColors.surface,
-                                  borderRadius: SasangSemanticRadii.media,
-                                  border: Border.fromBorderSide(
-                                    SasangBorders.subtle,
-                                  ),
-                                  boxShadow: SasangElevation.low,
+                Expanded(
+                  child: items.isEmpty
+                      ? _empty()
+                      : ListView.builder(
+                          // sasang-design-exception: Bottom 112dp inset clears floating bottom navigation bar.
+                          padding: const EdgeInsets.fromLTRB(
+                            SasangSemanticSpacing.pageInset,
+                            SasangSemanticSpacing.xSmall,
+                            SasangSemanticSpacing.pageInset,
+                            112,
+                          ),
+                          itemCount: items.length + 1,
+                          itemBuilder: (context, index) {
+                            if (index == 1) {
+                              return const Padding(
+                                padding: EdgeInsets.fromLTRB(0, 12, 0, 20),
+                                child: AdBanner(placement: AdPlacement.places),
+                              );
+                            }
+                            final actual = index > 1 ? index - 1 : index;
+                            if (actual >= items.length) {
+                              return const SizedBox.shrink();
+                            }
+                            final item = items[actual];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 20),
+                              child: CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                onPressed: () => _manage(item),
+                                child: Container(
+                                  key: Key('places-card-${item.region.code}'),
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    color: SasangSemanticColors.surface,
+                                    borderRadius: SasangSemanticRadii.media,
+                                    border: Border.fromBorderSide(
+                                      SasangBorders.subtle,
+                                    ),
+                                    boxShadow: SasangElevation.low,
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,20 +234,25 @@ class _PlacesScreenState extends State<PlacesScreen> {
                                               ),
                                             ],
                                           ),
-                                          SizedBox(height: 4),
+                                          const SizedBox(
+                                            height:
+                                                SasangSemanticSpacing.xSmall,
+                                          ),
                                           Text(
-                                            item.region.provinceName ??
+                                            item.region.localizedProvinceName ??
                                                 (mode == MapMode.korea
                                                     ? tr('대한민국')
                                                     : tr('해외')),
                                             style: SasangSemanticTypography
                                                 .supporting
                                                 .copyWith(
-                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                           ),
-                                          SizedBox(height: 4),
+                                          const SizedBox(
+                                            height:
+                                                SasangSemanticSpacing.xSmall,
+                                          ),
                                           Text(
                                             localizedPhotoDate(
                                               regionPhotoDate(
@@ -253,72 +278,98 @@ class _PlacesScreenState extends State<PlacesScreen> {
           );
         },
       ),
+    ),
     );
   }
 
-  Widget _empty() => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
-    children: [
-      Container(
-        key: const Key('places-empty-state'),
-        padding: const EdgeInsets.symmetric(
-          horizontal: SasangSemanticSpacing.xLarge,
-          vertical: 28,
-        ),
-        decoration: BoxDecoration(
-          color: SasangSemanticColors.surface,
-          borderRadius: SasangSemanticRadii.contentCard,
-          border: Border.fromBorderSide(SasangBorders.subtle),
-          boxShadow: SasangElevation.low,
+  Widget _empty() => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      // sasang-design-exception: Bottom 112dp inset clears floating bottom navigation bar.
+      padding: const EdgeInsets.fromLTRB(
+        SasangSemanticSpacing.pageInset,
+        SasangSemanticSpacing.small,
+        SasangSemanticSpacing.pageInset,
+        112,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: (constraints.maxHeight - 120).clamp(0, double.infinity),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(tr('아직 기록이 없어요'), style: SasangSemanticTypography.sheetTitle),
-            SizedBox(height: 5),
-            Text(
-              tr('지도에서 첫 사진을 추가해보세요.'),
-              style: SasangSemanticTypography.supporting.copyWith(
-                fontSize: 14,
-                height: 1.43,
-                fontWeight: FontWeight.w500,
+            const SizedBox(height: SasangSemanticSpacing.large),
+            Padding(
+              key: const Key('places-empty-state'),
+              padding: const EdgeInsets.symmetric(
+                horizontal: SasangSemanticSpacing.large,
+                vertical: SasangSemanticSpacing.xLarge,
               ),
-            ),
-            SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: CupertinoButton(
-                key: const Key('places-empty-action'),
-                padding: const EdgeInsets.symmetric(horizontal: 17),
-                borderRadius: SasangSemanticRadii.control,
-                color: SasangSemanticColors.accent,
-                onPressed: widget.onOpenMap,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      tr('지도에서 시작하기'),
-                      style: SasangSemanticTypography.button.copyWith(
-                        color: CupertinoColors.white,
-                        fontSize: 14,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SasangModalGraphic(
+                    kind: SasangModalGraphicKind.emptyPlaces,
+                    animate: false,
+                  ),
+                  const SizedBox(height: SasangSemanticSpacing.xLarge),
+                  Text(
+                    tr('아직 기록이 없어요'),
+                    textAlign: TextAlign.center,
+                    style: SasangCenterModal.titleStyle.copyWith(
+                      // sasang-design-exception: 20sp optical title anchors open-canvas empty state.
+                      fontSize: 20,
+                    ),
+                  ),
+                  const SizedBox(height: SasangSemanticSpacing.small),
+                  Text(
+                    tr('지도에서 첫 사진을 추가해보세요.'),
+                    textAlign: TextAlign.center,
+                    style: SasangCenterModal.descriptionStyle,
+                  ),
+                  const SizedBox(height: SasangSemanticSpacing.xLarge),
+                  // sasang-design-exception: Sleek 46dp centered charcoal pill CTA for open-canvas empty state.
+                  SizedBox(
+                    height: 46,
+                    child: CupertinoButton(
+                      key: const Key('places-empty-action'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SasangSemanticSpacing.xLarge,
+                      ),
+                      borderRadius: SasangSemanticRadii.pill,
+                      color: SasangSemanticColors.textPrimary,
+                      onPressed: widget.onOpenMap,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            tr('지도에서 시작하기'),
+                            style: SasangSemanticTypography.button.copyWith(
+                              color: SasangSemanticColors.surface,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(width: SasangSemanticSpacing.small),
+                          const Icon(
+                            CupertinoIcons.arrow_right,
+                            color: SasangSemanticColors.surface,
+                            size: 15,
+                          ),
+                        ],
                       ),
                     ),
-                    Icon(
-                      CupertinoIcons.arrow_right,
-                      color: CupertinoColors.white,
-                      size: 18,
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: SasangSemanticSpacing.xLarge),
+              child: AdBanner(placement: AdPlacement.places),
             ),
           ],
         ),
       ),
-      SizedBox(height: 36),
-      const AdBanner(placement: AdPlacement.places),
-    ],
+    ),
   );
 }
 
@@ -334,31 +385,29 @@ class _SortButton extends StatelessWidget {
     padding: EdgeInsets.zero,
     minimumSize: Size.zero,
     onPressed: onPressed,
-    child: SasangSurface(
+    child: Padding(
       key: const Key('places-sort-surface'),
-      blur: true,
-      radius: SasangSemanticRadii.radiusPill,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: SizedBox(
-        height: 38,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              CupertinoIcons.arrow_up_arrow_down,
-              size: 13,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SasangSemanticSpacing.small,
+        vertical: SasangSemanticSpacing.small,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            CupertinoIcons.arrow_up_arrow_down,
+            size: 13,
+            color: SasangSemanticColors.textSecondary,
+          ),
+          const SizedBox(width: SasangSemanticSpacing.close),
+          Text(
+            newest ? tr('최신순') : tr('오래된순'),
+            style: SasangSemanticTypography.supporting.copyWith(
               color: SasangSemanticColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
-            SizedBox(width: SasangSemanticSpacing.close),
-            Text(
-              newest ? tr('최신순') : tr('오래된순'),
-              style: SasangSemanticTypography.supporting.copyWith(
-                color: SasangSemanticColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
