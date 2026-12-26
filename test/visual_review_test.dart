@@ -133,9 +133,10 @@ void main() {
                   child: CupertinoButton(
                     onPressed: () => showSasangCenterConfirmDialog(
                       context,
-                      title: '북한 방문 확인 · 1/3',
+                      title: northKoreaConfirmationTitle(1),
                       message: northKoreaConfirmationMessage(1),
-                      action: '확인',
+                      action: northKoreaConfirmationAction(1),
+                      graphic: SasangModalGraphicKind.warning,
                     ),
                     child: const Text('북한 선택'),
                   ),

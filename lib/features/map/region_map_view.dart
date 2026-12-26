@@ -369,15 +369,24 @@ class RegionMapPainter extends CustomPainter {
       } else {
         canvas.drawPath(path, Paint()..color = const Color(0xFFFFFFFF));
       }
+      // sasang-design-exception: Map polygon boundary contrast is a vector rendering domain value.
+      const photoBoundaryColor = Color(0xFF52525B);
+      // sasang-design-exception: World map unvisited land boundary contrast is a vector rendering domain value.
+      const worldBoundaryColor = Color(0x5E71717A);
+      // sasang-design-exception: Korea map unvisited land boundary contrast is a vector rendering domain value.
+      const koreaBoundaryColor = Color(0x5271717A);
       canvas.drawPath(
         path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeJoin = StrokeJoin.round
-          ..strokeWidth = mode == MapMode.world ? 0.18 : 0.52
+          // sasang-design-exception: Map polygon boundary stroke is a vector rendering domain value.
+          ..strokeWidth = mode == MapMode.world ? 0.24 : 0.56
           ..color = photo != null
-              ? const Color(0xFF71717A)
-              : const Color(0x3871717A),
+              ? photoBoundaryColor
+              : mode == MapMode.world
+              ? worldBoundaryColor
+              : koreaBoundaryColor,
       );
       if (selectedRegionCode == region.code) {
         selectedPath = path;

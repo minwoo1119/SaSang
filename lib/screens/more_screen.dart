@@ -10,11 +10,6 @@ import '../features/more/info_content.dart';
 import '../features/state/sasang_state.dart';
 import '../widgets/ad_banner.dart';
 import '../widgets/sasang_center_modal.dart';
-import '../widgets/sasang_ui.dart';
-
-const _backgroundColor = Color(0xFFF7F7F8);
-const _surfaceColor = Color(0xFFFFFFFF);
-const _borderColor = Color(0xFFE9E9ED);
 
 class MoreScreen extends StatefulWidget {
   const MoreScreen({required this.state, super.key, this.backupService});
@@ -39,6 +34,7 @@ class _MoreScreenState extends State<MoreScreen> {
         '여행 기록과 원본 사진을 하나의 파일로 만듭니다. 백업 파일은 암호화되지 않으므로 안전한 곳에 보관해 주세요.',
       ),
       action: tr('백업 파일 만들기'),
+      graphic: SasangModalGraphicKind.backup,
     );
     if (!approved || !mounted) return;
     setState(() => _backupInProgress = true);
@@ -77,7 +73,7 @@ class _MoreScreenState extends State<MoreScreen> {
     builder: (context) => CupertinoAlertDialog(
       title: Text(tr('백업 실패')),
       content: Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: SasangSemanticSpacing.small),
         child: Text(message),
       ),
       actions: [
@@ -94,6 +90,7 @@ class _MoreScreenState extends State<MoreScreen> {
       tr('로그아웃'),
       tr('기기에 저장된 여행 기록과 프로필은 유지됩니다.'),
       tr('로그아웃'),
+      graphic: SasangModalGraphicKind.logout,
     );
     if (!approved || !mounted) return;
     widget.state.logout();
@@ -106,6 +103,7 @@ class _MoreScreenState extends State<MoreScreen> {
       tr('기기에 저장된 모든 여행 기록과 프로필 정보를 초기화합니다.'),
       tr('데이터 지우기'),
       destructive: true,
+      graphic: SasangModalGraphicKind.delete,
     );
     if (!approved || !mounted) return;
     await widget.state.clearAllData();
@@ -119,12 +117,14 @@ class _MoreScreenState extends State<MoreScreen> {
     String body,
     String action, {
     bool destructive = false,
-  }) => showSasangConfirmDialog(
+    SasangModalGraphicKind? graphic,
+  }) => showSasangCenterConfirmDialog(
     context,
     title: title,
     message: body,
     action: action,
     destructive: destructive,
+    graphic: graphic,
   );
 
   Future<void> _chooseLanguage() async {
@@ -141,11 +141,11 @@ class _MoreScreenState extends State<MoreScreen> {
                 children: [
                   Text(language.displayName),
                   if (widget.state.language == language) ...[
-                    SizedBox(width: 8),
+                    const SizedBox(width: SasangSemanticSpacing.small),
                     const Icon(
                       CupertinoIcons.check_mark,
                       size: 18,
-                      color: SasangColors.accent,
+                      color: SasangSemanticColors.accent,
                     ),
                   ],
                 ],
@@ -165,40 +165,47 @@ class _MoreScreenState extends State<MoreScreen> {
   Widget build(BuildContext context) => Stack(
     children: [
       ColoredBox(
-        color: _backgroundColor,
+        color: SasangSemanticColors.canvasSubtle,
         child: SafeArea(
           child: ListView(
             key: const ValueKey('more-scroll-view'),
-            padding: const EdgeInsets.only(top: 22, bottom: 128),
+            // sasang-design-exception: Bottom inset clears the 66dp floating bottom navigation bar.
+            padding: const EdgeInsets.only(
+              top: SasangSemanticSpacing.sheet,
+              bottom: 120,
+            ),
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SasangSemanticSpacing.pageInset,
+                ),
                 child: Text(
                   tr('더보기'),
                   key: const ValueKey('more-page-title'),
-                  style: const TextStyle(
-                    color: SasangColors.ink,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
-                  ),
+                  style: SasangSemanticTypography.pageTitle,
                 ),
               ),
-              SizedBox(height: 24),
+              const SizedBox(height: SasangSemanticSpacing.sheet),
               const _MoreAdArea(),
-              SizedBox(height: 32),
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SasangSemanticSpacing.pageInset,
+                ),
                 child: _section('settings', tr('설정'), [
                   _MoreMenuItem(
-                    label: '${tr('언어')} · ${widget.state.language.displayName}',
+                    label: tr('언어'),
+                    trailingValue: widget.state.language.displayName,
+                    keyId: '${tr('언어')} · ${widget.state.language.displayName}',
                     onTap: _chooseLanguage,
                   ),
                 ]),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SasangSemanticSpacing.pageInset,
+                ),
                 child: _section('map', tr('지도'), [
                   _MoreMenuItem(
                     label: tr('지도 상점'),
@@ -206,9 +213,11 @@ class _MoreScreenState extends State<MoreScreen> {
                   ),
                 ]),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SasangSemanticSpacing.pageInset,
+                ),
                 child: _section('information', tr('약관 및 정보'), [
                   for (final item in InfoContent.items)
                     _MoreMenuItem(
@@ -218,9 +227,11 @@ class _MoreScreenState extends State<MoreScreen> {
                     ),
                 ]),
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: SasangSemanticSpacing.xLarge),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SasangSemanticSpacing.pageInset,
+                ),
                 child: _section('account', tr('계정 및 데이터'), [
                   _MoreMenuItem(
                     label: _backupInProgress
@@ -254,23 +265,23 @@ class _MoreScreenState extends State<MoreScreen> {
   Widget _section(String id, String title, List<_MoreMenuItem> items) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        title,
-        style: const TextStyle(
-          color: SasangColors.ink,
-          fontSize: 15,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+      Padding(
+        padding: const EdgeInsets.only(left: SasangSemanticSpacing.xSmall),
+        child: Text(
+          title,
+          style: SasangSemanticTypography.groupLabel.copyWith(
+            color: SasangSemanticColors.textSecondary,
+          ),
         ),
       ),
-      SizedBox(height: 12),
+      const SizedBox(height: SasangSemanticSpacing.small),
       Container(
         key: ValueKey('more-section-card-$id'),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: _surfaceColor,
-          borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: _borderColor, width: 0.8),
+          color: SasangSemanticColors.surface,
+          borderRadius: SasangSemanticRadii.settingsGroup,
+          border: Border.fromBorderSide(SasangBorders.subtle),
         ),
         child: Column(
           children: [
@@ -278,11 +289,13 @@ class _MoreScreenState extends State<MoreScreen> {
               _MoreMenuRow(item: items[index]),
               if (index != items.length - 1)
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 18),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: SasangSemanticSpacing.large,
+                  ),
                   child: Divider(
                     height: 1,
-                    thickness: 0.6,
-                    color: _borderColor,
+                    thickness: SasangBorders.hairlineWidth,
+                    color: SasangSemanticColors.borderSubtle,
                   ),
                 ),
             ],
@@ -297,11 +310,16 @@ class _MoreAdArea extends StatelessWidget {
   const _MoreAdArea();
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    key: ValueKey('more-ad-area'),
-    height: 58,
-    width: double.infinity,
-    child: Center(child: AdBanner(placement: AdPlacement.more)),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(
+      horizontal: SasangSemanticSpacing.pageInset,
+    ),
+    child: SizedBox(
+      key: const ValueKey('more-ad-area'),
+      height: adBannerReservedHeight,
+      width: double.infinity,
+      child: const Center(child: AdBanner(placement: AdPlacement.more)),
+    ),
   );
 }
 
@@ -309,11 +327,15 @@ class _MoreMenuItem {
   const _MoreMenuItem({
     required this.label,
     required this.onTap,
+    this.trailingValue,
+    this.keyId,
     this.showsChevron = true,
     this.destructive = false,
   });
 
   final String label;
+  final String? trailingValue;
+  final String? keyId;
   final VoidCallback? onTap;
   final bool showsChevron;
   final bool destructive;
@@ -327,38 +349,49 @@ class _MoreMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final foregroundColor = item.destructive
-        ? CupertinoColors.systemRed
-        : SasangColors.ink;
+        ? SasangSemanticColors.destructiveText
+        : SasangSemanticColors.textPrimary;
 
     return CupertinoButton(
-      key: ValueKey('more-menu-${item.label}'),
+      key: ValueKey('more-menu-${item.keyId ?? item.label}'),
       padding: EdgeInsets.zero,
       minimumSize: Size.zero,
-      pressedOpacity: 0.62,
+      pressedOpacity: item.destructive
+          ? SasangComponentStates.pressedDestructiveOpacity
+          : SasangComponentStates.pressedContentOpacity,
       onPressed: item.onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
+        constraints: const BoxConstraints(minHeight: 54),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SasangSemanticSpacing.large,
+            vertical: SasangSemanticSpacing.medium,
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   item.label,
-                  style: TextStyle(
+                  style: SasangSemanticTypography.bodyStrong.copyWith(
                     color: foregroundColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.25,
                   ),
                 ),
               ),
+              if (item.trailingValue != null) ...[
+                const SizedBox(width: SasangSemanticSpacing.small),
+                Text(
+                  item.trailingValue!,
+                  style: SasangSemanticTypography.supporting.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               if (item.showsChevron) ...[
-                SizedBox(width: 12),
+                const SizedBox(width: SasangSemanticSpacing.small),
                 const Icon(
                   CupertinoIcons.chevron_forward,
-                  size: 17,
-                  color: SasangColors.secondary,
+                  size: 16,
+                  color: SasangSemanticColors.textTertiary,
                 ),
               ],
             ],

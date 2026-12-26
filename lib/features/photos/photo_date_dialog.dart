@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/sasang_localizations.dart';
-
 import '../../core/theme/sasang_theme.dart';
 import '../../widgets/sasang_ui.dart';
 import 'photo_date.dart';
@@ -18,40 +17,60 @@ Future<DateTime?> showPhotoDateDialog(
   var selected = initialDate;
   return showCupertinoModalPopup<DateTime>(
     context: context,
+    barrierColor: SasangSemanticColors.sheetScrim,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => Material(
         color: Colors.transparent,
         child: SafeArea(
           top: false,
           child: Container(
-            margin: const EdgeInsets.all(8),
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFDFDFD),
-              borderRadius: BorderRadius.circular(28),
+            margin: const EdgeInsets.all(SasangSemanticSpacing.small),
+            padding: const EdgeInsets.fromLTRB(
+              SasangSemanticSpacing.sheet,
+              SasangSemanticSpacing.medium,
+              SasangSemanticSpacing.sheet,
+              SasangSemanticSpacing.sheet,
+            ),
+            decoration: const BoxDecoration(
+              color: SasangSemanticColors.surface,
+              borderRadius: SasangSemanticRadii.sheet,
             ),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr('사진 날짜'),
-                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+                  const SasangSheetDragHandle(),
+                  const SizedBox(height: SasangSemanticSpacing.medium),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              tr('사진 날짜'),
+                              style: SasangSemanticTypography.sheetTitle,
+                            ),
+                            const SizedBox(height: SasangSemanticSpacing.close),
+                            Text(
+                              dateFromMetadata
+                                  ? tr('사진에 기록된 촬영일을 불러왔어요.')
+                                  : tr('촬영일 정보가 없어 오늘 날짜로 설정했어요.'),
+                              style: SasangSemanticTypography.supporting,
+                            ),
+                          ],
+                        ),
+                      ),
+                      SasangSheetCloseButton(
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
                   ),
-                  SizedBox(height: 5),
-                  Text(
-                    dateFromMetadata
-                        ? tr('사진에 기록된 촬영일을 불러왔어요.')
-                        : tr('촬영일 정보가 없어 오늘 날짜로 설정했어요.'),
-                    style: const TextStyle(
-                      color: SasangColors.secondary,
-                      height: 1.4,
-                    ),
-                  ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: SasangSemanticSpacing.large),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: SasangSemanticRadii.compact,
                     child: Image.file(
                       photo,
                       height: 138,
@@ -59,28 +78,22 @@ Future<DateTime?> showPhotoDateDialog(
                       fit: BoxFit.cover,
                     ),
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: SasangSemanticSpacing.large),
                   if (MediaQuery.textScalerOf(context).scale(1) >= 1.5)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           tr('선택한 날짜'),
-                          style: TextStyle(
-                            color: SasangColors.secondary,
-                            fontSize: 13,
+                          style: SasangSemanticTypography.supporting.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SasangSemanticSpacing.xSmall),
                         Text(
                           localizedPhotoDate(selected),
                           key: const Key('selected-photo-date'),
-                          style: const TextStyle(
-                            color: SasangColors.ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: SasangSemanticTypography.optionTitle,
                         ),
                       ],
                     )
@@ -89,9 +102,7 @@ Future<DateTime?> showPhotoDateDialog(
                       children: [
                         Text(
                           tr('선택한 날짜'),
-                          style: TextStyle(
-                            color: SasangColors.secondary,
-                            fontSize: 13,
+                          style: SasangSemanticTypography.supporting.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -99,14 +110,11 @@ Future<DateTime?> showPhotoDateDialog(
                         Text(
                           localizedPhotoDate(selected),
                           key: const Key('selected-photo-date'),
-                          style: const TextStyle(
-                            color: SasangColors.ink,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: SasangSemanticTypography.optionTitle,
                         ),
                       ],
                     ),
+                  // sasang-design-exception: System CupertinoDatePicker wheel viewport height contract.
                   SizedBox(
                     height: 176,
                     child: PhotoDatePicker(
@@ -115,14 +123,14 @@ Future<DateTime?> showPhotoDateDialog(
                       onChanged: (date) => setState(() => selected = date),
                     ),
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: SasangSemanticSpacing.medium),
                   if (MediaQuery.textScalerOf(context).scale(1) >= 1.5) ...[
                     SasangPrimaryButton(
                       label: tr('이 날짜로 저장'),
                       height: 56,
                       onPressed: () => Navigator.pop(context, selected),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SasangSemanticSpacing.xSmall),
                     SizedBox(
                       width: double.infinity,
                       child: SasangTextButton(
@@ -139,7 +147,7 @@ Future<DateTime?> showPhotoDateDialog(
                             onPressed: () => Navigator.pop(context),
                           ),
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: SasangSemanticSpacing.small),
                         Expanded(
                           flex: 2,
                           child: SasangPrimaryButton(
@@ -177,8 +185,9 @@ class PhotoDatePicker extends StatelessWidget {
     data: CupertinoTheme.of(context).copyWith(
       brightness: Brightness.light,
       textTheme: CupertinoTheme.of(context).textTheme.copyWith(
+        // sasang-design-exception: CupertinoDatePicker wheel requires 21sp legibility matching iOS picker.
         dateTimePickerTextStyle: const TextStyle(
-          color: SasangColors.ink,
+          color: SasangSemanticColors.textPrimary,
           fontSize: 21,
           fontWeight: FontWeight.w500,
         ),
